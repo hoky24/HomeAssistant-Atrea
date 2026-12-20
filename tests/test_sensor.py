@@ -71,7 +71,7 @@ def test_fan_hours_total_increasing():
 
 
 def test_sensor_count():
-    assert len(SENSORS) == 11
+    assert len(SENSORS) == 20
 
 
 def test_active_warnings_label():
@@ -140,3 +140,38 @@ def test_active_flags_none_status():
     e = AtreaActiveFlagsSensor(c, "e", "A", "1.2.3.4", "warning", "active_warnings")
     assert e.native_value is None
     assert e.extra_state_attributes is None
+
+
+# --- ported from upstream: IN1/IN2, SA1, constant-flow airflows -------------
+
+
+def test_in1_voltage_scaled_from_mv():
+    st = AtreaStatus(registers={"I10205": "3455"})
+    d = _d("in1_voltage")
+    assert d.supported_fn(st) is True
+    assert d.value_fn(st) == 3.455
+    assert d.device_class == SensorDeviceClass.VOLTAGE
+
+
+def test_in_voltage_unsupported_when_register_absent():
+    assert _d("in2_voltage").supported_fn(AtreaStatus(registers={})) is False
+    assert _d("in2_voltage").supported_fn(None) is False
+
+
+def test_sa1_output_percent():
+    st = AtreaStatus(registers={"H10202": "7"})
+    assert _d("sa1_output").value_fn(st) == 70
+
+
+def test_airflow_only_with_constant_flow():
+    d = _d("supply_actual_airflow")
+    on = AtreaStatus(registers={"H10510": "1", "I11602": "180"})
+    off = AtreaStatus(registers={"H10510": "0", "I11602": "0"})
+    assert d.supported_fn(on) is True
+    assert d.supported_fn(off) is False
+    assert d.value_fn(on) == 180
+    assert d.device_class == SensorDeviceClass.VOLUME_FLOW_RATE
+
+
+def test_existing_sensors_always_supported():
+    assert _d("supply_temp").supported_fn(None) is True

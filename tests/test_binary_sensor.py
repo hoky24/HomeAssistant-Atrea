@@ -43,4 +43,14 @@ def test_defrost_any():
 
 
 def test_count():
-    assert len(BINARY_SENSORS) == 6
+    assert len(BINARY_SENSORS) == 11
+
+
+def test_digital_inputs_and_hp_defrost():
+    st = AtreaStatus(registers={"D10200": "1", "D10203": "0", "D10207": "1"})
+    assert _d("d1_input").is_on_fn(st) is True
+    assert _d("d4_input").is_on_fn(st) is False
+    assert _d("hp_defrost").is_on_fn(st) is True
+    assert _d("d2_input").supported_fn(st) is False
+    assert _d("hp_defrost").supported_fn(st) is True
+    assert _d("filter").supported_fn(None) is True

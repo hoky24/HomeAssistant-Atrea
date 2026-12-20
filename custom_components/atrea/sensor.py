@@ -22,8 +22,10 @@ from homeassistant.const import (
     CONF_IP_ADDRESS,
     CONF_NAME,
     PERCENTAGE,
+    UnitOfElectricPotential,
     UnitOfTemperature,
     UnitOfTime,
+    UnitOfVolumeFlowRate,
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
@@ -51,6 +53,9 @@ class AtreaSensorEntityDescription(SensorEntityDescription):
     """Describe an Atrea sensor with a pure value derivation function."""
 
     value_fn: Callable[[AtreaStatus | None], float | int | None]
+    # Created only when this returns True for the status at setup time
+    # (registers the unit does not report, or constant-flow-only values).
+    supported_fn: Callable[[AtreaStatus | None], bool] = lambda _st: True
 
 
 SENSORS: tuple[AtreaSensorEntityDescription, ...] = (
@@ -128,6 +133,79 @@ SENSORS: tuple[AtreaSensorEntityDescription, ...] = (
         state_class=SensorStateClass.TOTAL_INCREASING,
         native_unit_of_measurement=UnitOfTime.HOURS,
     ),
+    AtreaSensorEntityDescription(
+        key="in1_voltage",
+        value_fn=lambda st: derive.scaled(st, "I10205", 0.001),
+        supported_fn=lambda st: derive.has(st, "I10205"),
+        device_class=SensorDeviceClass.VOLTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfElectricPotential.VOLT,
+        suggested_display_precision=3,
+    ),
+    AtreaSensorEntityDescription(
+        key="in2_voltage",
+        value_fn=lambda st: derive.scaled(st, "I10206", 0.001),
+        supported_fn=lambda st: derive.has(st, "I10206"),
+        device_class=SensorDeviceClass.VOLTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfElectricPotential.VOLT,
+        suggested_display_precision=3,
+    ),
+    AtreaSensorEntityDescription(
+        key="sa1_output",
+        value_fn=lambda st: derive.scaled(st, "H10202", 10),
+        supported_fn=lambda st: derive.has(st, "H10202"),
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=PERCENTAGE,
+    ),
+    AtreaSensorEntityDescription(
+        key="supply_requested_airflow",
+        value_fn=lambda st: derive.scaled(st, "I11600"),
+        supported_fn=derive.constant_flow,
+        device_class=SensorDeviceClass.VOLUME_FLOW_RATE,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfVolumeFlowRate.CUBIC_METERS_PER_HOUR,
+    ),
+    AtreaSensorEntityDescription(
+        key="supply_actual_airflow",
+        value_fn=lambda st: derive.scaled(st, "I11602"),
+        supported_fn=derive.constant_flow,
+        device_class=SensorDeviceClass.VOLUME_FLOW_RATE,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfVolumeFlowRate.CUBIC_METERS_PER_HOUR,
+    ),
+    AtreaSensorEntityDescription(
+        key="extract_requested_airflow",
+        value_fn=lambda st: derive.scaled(st, "I11601"),
+        supported_fn=derive.constant_flow,
+        device_class=SensorDeviceClass.VOLUME_FLOW_RATE,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfVolumeFlowRate.CUBIC_METERS_PER_HOUR,
+    ),
+    AtreaSensorEntityDescription(
+        key="extract_actual_airflow",
+        value_fn=lambda st: derive.scaled(st, "I11603"),
+        supported_fn=derive.constant_flow,
+        device_class=SensorDeviceClass.VOLUME_FLOW_RATE,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfVolumeFlowRate.CUBIC_METERS_PER_HOUR,
+    ),
+    AtreaSensorEntityDescription(
+        key="outdoor_requested_airflow",
+        value_fn=lambda st: derive.scaled(st, "I11604"),
+        supported_fn=derive.constant_flow,
+        device_class=SensorDeviceClass.VOLUME_FLOW_RATE,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfVolumeFlowRate.CUBIC_METERS_PER_HOUR,
+    ),
+    AtreaSensorEntityDescription(
+        key="outdoor_actual_airflow",
+        value_fn=lambda st: derive.scaled(st, "I11605"),
+        supported_fn=derive.constant_flow,
+        device_class=SensorDeviceClass.VOLUME_FLOW_RATE,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfVolumeFlowRate.CUBIC_METERS_PER_HOUR,
+    ),
 )
 
 
@@ -144,10 +222,12 @@ async def async_setup_entry(
     name = opts.get(CONF_NAME) or "atrea"
     ip = str(opts[CONF_IP_ADDRESS])
 
+    status = coordinator.data.status if coordinator.data else None
     async_add_entities(
         [
             AtreaSensor(coordinator, entry.entry_id, name, ip, description)
             for description in SENSORS
+            if description.supported_fn(status)
         ]
         + [
             AtreaActiveFlagsSensor(

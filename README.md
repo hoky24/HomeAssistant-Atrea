@@ -170,3 +170,15 @@ AtreaEntity (CoordinatorEntity)  →  climate + update entities, render-only sta
 
 Distributed under the same license as the upstream project; see
 [`LICENSE.md`](LICENSE.md) for details.
+
+## Extra entities (ported from upstream)
+
+- **Confirm filter change** button: writes the unit's native filter-change
+  confirmation (`C10007`), resetting its filter interval counter.
+- **Reset alerts** button: the unit's global alarm reset (`C10005`); available
+  only while an alert is active.
+- IN1/IN2 input voltage and SA1 output sensors, D1–D4 input and heat-pump
+  defrost binary sensors — created only when the unit reports the register.
+- Supply/extract/outdoor requested and actual airflow sensors (m³/h) — created
+  only when the unit runs constant-flow control (`H10510 = 1`).
+- Local brand assets (icon/logo) in `custom_components/atrea/brand/`.

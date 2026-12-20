@@ -8,6 +8,49 @@
     "button": {
       "filter_change_confirm": {
         "default": "mdi:air-filter"
+      },
+      "alert_reset": {
+        "default": "mdi:alert-octagon-outline"
+      }
+    },
+    "binary_sensor": {
+      "d1_input": {
+        "default": "mdi:electric-switch"
+      },
+      "d2_input": {
+        "default": "mdi:electric-switch"
+      },
+      "d3_input": {
+        "default": "mdi:electric-switch"
+      },
+      "d4_input": {
+        "default": "mdi:electric-switch"
+      },
+      "hp_defrost": {
+        "default": "mdi:snowflake-melt"
+      }
+    },
+    "sensor": {
+      "supply_requested_airflow": {
+        "default": "mdi:weather-windy"
+      },
+      "supply_actual_airflow": {
+        "default": "mdi:weather-windy"
+      },
+      "extract_requested_airflow": {
+        "default": "mdi:weather-windy"
+      },
+      "extract_actual_airflow": {
+        "default": "mdi:weather-windy"
+      },
+      "outdoor_requested_airflow": {
+        "default": "mdi:weather-windy"
+      },
+      "outdoor_actual_airflow": {
+        "default": "mdi:weather-windy"
+      },
+      "sa1_output": {
+        "default": "mdi:sine-wave"
       }
     }
   }

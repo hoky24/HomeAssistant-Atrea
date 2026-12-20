@@ -35,3 +35,20 @@ def test_button_identity():
     assert e.unique_id.endswith("_filter_change_confirm")
     assert e.translation_key == "filter_change_confirm"
     assert e.entity_category == EntityCategory.CONFIG
+
+
+async def test_alert_reset_writes_global_reset_coil():
+    from custom_components.atrea.button import AtreaAlertReset
+
+    co = coord({"D11100": "1"})
+    e = AtreaAlertReset(co, "e", "A", "1.2.3.4")
+    assert e.available is True
+    await e.async_press()
+    assert co.client.command_builder.return_value.commands == {"C10005": "00001"}
+    co.client.commit.assert_awaited_once()
+
+
+def test_alert_reset_unavailable_without_alerts():
+    from custom_components.atrea.button import AtreaAlertReset
+
+    assert AtreaAlertReset(coord({"D11100": "0"}), "e", "A", "1.2.3.4").available is False

@@ -66,6 +66,22 @@ READ_REGISTERS: frozenset[str] = frozenset(
         "H11401",  # season
         "H11402",  # season (secondary)
         "H10707",  # zone read
+        # ported from upstream (sensor.py / binary_sensor.py)
+        "I10205",  # IN1 voltage
+        "I10206",  # IN2 voltage
+        "H10202",  # SA1 output
+        "H10510",  # constant-flow gate
+        "I11600",
+        "I11601",
+        "I11602",
+        "I11603",
+        "I11604",
+        "I11605",
+        "D10200",  # D1-D4 inputs
+        "D10201",
+        "D10202",
+        "D10203",
+        "D10207",  # HP defrost
     }
 )
 

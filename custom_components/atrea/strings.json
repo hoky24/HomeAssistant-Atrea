@@ -45,6 +45,33 @@
       },
       "active_alerts": {
         "name": "Active alerts"
+      },
+      "in1_voltage": {
+        "name": "IN1 voltage"
+      },
+      "in2_voltage": {
+        "name": "IN2 voltage"
+      },
+      "sa1_output": {
+        "name": "SA1 output"
+      },
+      "supply_requested_airflow": {
+        "name": "Supply requested airflow"
+      },
+      "supply_actual_airflow": {
+        "name": "Supply actual airflow"
+      },
+      "extract_requested_airflow": {
+        "name": "Extract requested airflow"
+      },
+      "extract_actual_airflow": {
+        "name": "Extract actual airflow"
+      },
+      "outdoor_requested_airflow": {
+        "name": "Outdoor requested airflow"
+      },
+      "outdoor_actual_airflow": {
+        "name": "Outdoor actual airflow"
       }
     },
     "binary_sensor": {
@@ -65,6 +92,21 @@
       },
       "defrost": {
         "name": "Defrost"
+      },
+      "d1_input": {
+        "name": "D1 input"
+      },
+      "d2_input": {
+        "name": "D2 input"
+      },
+      "d3_input": {
+        "name": "D3 input"
+      },
+      "d4_input": {
+        "name": "D4 input"
+      },
+      "hp_defrost": {
+        "name": "Heat pump defrost"
       }
     },
     "select": {
@@ -132,6 +174,9 @@
     "button": {
       "filter_change_confirm": {
         "name": "Confirm filter change"
+      },
+      "alert_reset": {
+        "name": "Reset alerts"
       }
     },
     "fan": {

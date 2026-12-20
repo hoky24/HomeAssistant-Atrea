@@ -62,6 +62,25 @@ def fan_drive(status: AtreaStatus | None, key: str) -> int | None:
     return int(status.registers[key]) // 100
 
 
+def scaled(status: AtreaStatus | None, key: str, factor: float = 1.0) -> float | None:
+    """Raw register value times ``factor``; None when the register is absent."""
+    if status is None or key not in status.registers:
+        return None
+    try:
+        return int(status.registers[key]) * factor
+    except ValueError:
+        return None
+
+
+def has(status: AtreaStatus | None, key: str) -> bool:
+    return status is not None and key in status.registers
+
+
+def constant_flow(status: AtreaStatus | None) -> bool:
+    """True when the unit runs constant-flow fan control (H10510 == 1)."""
+    return status is not None and status.registers.get("H10510") == "1"
+
+
 def active_flags(
     status: AtreaStatus | None,
     register_ids: list[str],

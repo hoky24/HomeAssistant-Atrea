@@ -41,6 +41,8 @@ class AtreaBinarySensorEntityDescription(BinarySensorEntityDescription):
 
     is_on_fn: Callable[[AtreaStatus | None], bool]
     attrs_fn: Callable[[AtreaData], dict[str, Any]] | None = None
+    # Created only when this returns True for the status at setup time.
+    supported_fn: Callable[[AtreaStatus | None], bool] = lambda _st: True
 
 
 _WARNING_IDS = by_role("warning")
@@ -93,6 +95,33 @@ BINARY_SENSORS: tuple[AtreaBinarySensorEntityDescription, ...] = (
         is_on_fn=lambda st: _any_reg_on(st, _DEFROST_IDS),
         device_class=BinarySensorDeviceClass.RUNNING,
     ),
+    AtreaBinarySensorEntityDescription(
+        key="d1_input",
+        is_on_fn=lambda st: _reg_on(st, "D10200"),
+        supported_fn=lambda st: derive.has(st, "D10200"),
+    ),
+    AtreaBinarySensorEntityDescription(
+        key="d2_input",
+        is_on_fn=lambda st: _reg_on(st, "D10201"),
+        supported_fn=lambda st: derive.has(st, "D10201"),
+    ),
+    AtreaBinarySensorEntityDescription(
+        key="d3_input",
+        is_on_fn=lambda st: _reg_on(st, "D10202"),
+        supported_fn=lambda st: derive.has(st, "D10202"),
+    ),
+    AtreaBinarySensorEntityDescription(
+        key="d4_input",
+        is_on_fn=lambda st: _reg_on(st, "D10203"),
+        supported_fn=lambda st: derive.has(st, "D10203"),
+    ),
+    # Ported from upstream: heat-pump defrost discrete (units with a HP).
+    AtreaBinarySensorEntityDescription(
+        key="hp_defrost",
+        is_on_fn=lambda st: _reg_on(st, "D10207"),
+        supported_fn=lambda st: derive.has(st, "D10207"),
+        device_class=BinarySensorDeviceClass.RUNNING,
+    ),
 )
 
 
@@ -109,10 +138,12 @@ async def async_setup_entry(
     name = opts.get(CONF_NAME) or "atrea"
     ip = str(opts[CONF_IP_ADDRESS])
 
+    status = coordinator.data.status if coordinator.data else None
     async_add_entities(
         [
             AtreaBinarySensor(coordinator, entry.entry_id, name, ip, description)
             for description in BINARY_SENSORS
+            if description.supported_fn(status)
         ]
     )
 
