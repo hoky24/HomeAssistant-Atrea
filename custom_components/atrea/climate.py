@@ -53,6 +53,10 @@ from .entity import AtreaEntity
 
 PARALLEL_UPDATES = 1
 
+# HA 2026.11 moved climate temperatures to native_* members and deprecated the
+# old names (removed in 2027.11). Provide whichever API the running core has.
+_NATIVE_TEMPS = hasattr(ClimateEntity, "native_temperature_unit")
+
 
 def _process_fan_modes(fan_modes: str) -> list[str]:
     """Port of legacy ``utils.processFanModes``.
@@ -219,9 +223,17 @@ class AtreaClimate(AtreaEntity, ClimateEntity):
 
     # -- climate basics -------------------------------------------------------
 
-    @property
-    def temperature_unit(self) -> str:
-        return UnitOfTemperature.CELSIUS
+    if _NATIVE_TEMPS:
+
+        @property
+        def native_temperature_unit(self) -> str:
+            return UnitOfTemperature.CELSIUS
+
+    else:
+
+        @property
+        def temperature_unit(self) -> str:
+            return UnitOfTemperature.CELSIUS
 
     @property
     def supported_features(self) -> ClimateEntityFeature:
@@ -430,13 +442,25 @@ class AtreaClimate(AtreaEntity, ClimateEntity):
             return None
         return f"{power}%"
 
-    @property
-    def target_temperature(self) -> float:
-        return float(self._requested_temp)
+    if _NATIVE_TEMPS:
 
-    @property
-    def current_temperature(self) -> float:
-        return float(self._inside_temp)
+        @property
+        def native_target_temperature(self) -> float:
+            return float(self._requested_temp)
+
+        @property
+        def native_current_temperature(self) -> float:
+            return float(self._inside_temp)
+
+    else:
+
+        @property
+        def target_temperature(self) -> float:
+            return float(self._requested_temp)
+
+        @property
+        def current_temperature(self) -> float:
+            return float(self._inside_temp)
 
     @property
     def hvac_mode(self) -> HVACMode | None:
