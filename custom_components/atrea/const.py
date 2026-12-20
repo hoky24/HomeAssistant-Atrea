@@ -71,7 +71,7 @@ HVAC_MODES = [HVACMode.OFF, HVACMode.AUTO, HVACMode.FAN_ONLY]
 
 PLATFORMS = [
     "climate", "update", "fan", "sensor", "binary_sensor",
-    "select", "number", "switch",
+    "select", "number", "switch", "button",
 ]
 PROGRAM_OPTIONS = {"Manual": 0, "Schedule": 1, "Temporary": 2}   # H10700 value
 SEASON_OPTIONS = {                                               # H11401 value (SeasonType)

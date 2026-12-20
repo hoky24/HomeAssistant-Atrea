@@ -129,6 +129,11 @@
         "name": "Auto night precooling"
       }
     },
+    "button": {
+      "filter_change_confirm": {
+        "name": "Confirm filter change"
+      }
+    },
     "fan": {
       "fan": {
         "name": "Fan speed"

@@ -22,7 +22,7 @@ def test_const_has_required_names():
     assert const.DOMAIN == "atrea"
     assert set(const.PLATFORMS) == {
         "climate", "update", "fan", "sensor", "binary_sensor",
-        "select", "number", "switch",
+        "select", "number", "switch", "button",
     }
     assert isinstance(const.ALL_PRESET_LIST, (list, tuple))
 

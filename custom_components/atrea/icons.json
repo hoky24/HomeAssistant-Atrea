@@ -4,6 +4,11 @@
       "atrea": {
         "default": "mdi:fan"
       }
+    },
+    "button": {
+      "filter_change_confirm": {
+        "default": "mdi:air-filter"
+      }
     }
   }
 }
